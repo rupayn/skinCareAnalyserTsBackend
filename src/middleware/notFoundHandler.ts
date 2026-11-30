@@ -13,6 +13,7 @@ export const notFoundHandler = (c: Context): Response => {
       {
         method: c.req.method,
         path: c.req.path,
+        disclaimer: "This log will not appear in prod",
       },
       "Route not found"
     );
