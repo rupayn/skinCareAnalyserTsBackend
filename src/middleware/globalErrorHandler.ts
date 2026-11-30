@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { ApiError, logger, errorResponse, type ErrorStatusCode } from "@/lib";
 import { ZodError } from "zod";
 import { ErrorCodeEnums } from "../features/zod";
-import { statusCode400, statusCode500, statusCode599 } from "@/config";
+import { statusCode400, statusCode429, statusCode500, statusCode599 } from "@/config";
 
 /* oxlint-disable id-length */
 
@@ -23,7 +23,7 @@ const getRequestContext = (
 // ────────────────────────────────
 
 const handleApiError = (error: ApiError, c: Context): Response => {
-  if (error.message === "Route Not found") {
+  if (error.statusCode < statusCode429) {
     logger.debug(
       Object.assign(getRequestContext(c), {
         err: error,

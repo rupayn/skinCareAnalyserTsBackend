@@ -1,5 +1,5 @@
 import type { RouteHandler } from "@hono/zod-openapi";
-import { successResponse } from "@/utils/responseStracture";
+import { successResponse } from "@/utils/responseStructure";
 import type { Context } from "hono";
 import type { healthRoute } from "./health.route";
 import { statusCode200 } from "@/config";

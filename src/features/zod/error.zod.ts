@@ -11,6 +11,7 @@ export const ErrorCodeEnums = {
   PAYMENT_ERROR: "PAYMENT_ERROR",
   HTTP_ERROR: "HTTP_ERROR",
   NOT_FOUND: "NOT_FOUND",
+  INVALID_CREDENTIAL: "INVALID_CREDENTIAL",
 } as const;
 
 export const errorCodeSchema = z.enum(Object.values(ErrorCodeEnums));
