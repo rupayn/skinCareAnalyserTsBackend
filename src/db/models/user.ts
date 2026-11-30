@@ -35,6 +35,7 @@ export const User = new Entity(
       emailVerified: {
         type: "boolean",
         default: false,
+        required: true,
       },
 
       createdAt: {

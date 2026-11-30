@@ -19,8 +19,10 @@ interface envInterface {
   AWS_SECRET_ACCESS_KEY: string;
   DYNAMODB_ENDPOINT: string;
   DYNAMODB_TABLE: string;
+  SALT: number;
 }
 const defaultPort = 3001;
+const defaultSalt = 8;
 export const envs: envInterface = {
   NODE_ENV: valueOrDefault(process.env.NODE_ENV, "production", String),
   PORT: valueOrDefault(process.env.PORT, defaultPort, Number),
@@ -29,4 +31,5 @@ export const envs: envInterface = {
   AWS_SECRET_ACCESS_KEY: valueOrDefault(process.env.AWS_SECRET_ACCESS_KEY, "local", String),
   DYNAMODB_ENDPOINT: valueOrDefault(process.env.DYNAMODB_ENDPOINT, "http://localhost:8000", String),
   DYNAMODB_TABLE: valueOrDefault(process.env.DYNAMODB_TABLE, "AiSkinCareDB", String),
+  SALT: valueOrDefault(process.env.SALT, defaultSalt, Number),
 };
