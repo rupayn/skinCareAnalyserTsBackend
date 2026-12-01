@@ -23,20 +23,22 @@ export const signInRoute = createRoute({
     },
   },
 
-  // eslint-disable-next-line prefer-object-spread
-  responses: Object.assign(
-    {},
-    genericSuccessResponseSchemaStructure(statusCode200, signInResponse, "Signin Successful"),
-    genericErrorResponseSchemaStructure(statusCode400, genericErrorResponseSchema, "Invalid Input"),
-    genericErrorResponseSchemaStructure(
+  responses: {
+    ...genericSuccessResponseSchemaStructure(statusCode200, signInResponse, "Signin Successful"),
+    ...genericErrorResponseSchemaStructure(
+      statusCode400,
+      genericErrorResponseSchema,
+      "Invalid Input"
+    ),
+    ...genericErrorResponseSchemaStructure(
       statusCode401,
       genericErrorResponseSchema,
       "Invalid credentials"
     ),
-    genericErrorResponseSchemaStructure(
+    ...genericErrorResponseSchemaStructure(
       statusCode500,
       genericErrorResponseSchema,
       "Internal server error"
-    )
-  ),
+    ),
+  },
 });
