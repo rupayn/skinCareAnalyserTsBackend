@@ -1,6 +1,6 @@
 import { statusCode200, statusCode400, statusCode401, statusCode500 } from "@/config";
 import { genericErrorResponseSchema } from "@/features";
-import { signInResponse, SignUpRequest } from "@/features/zod/schema/user/auth";
+import { signInResponseSchema, SignUpRequestSchema } from "@/features/zod/schema/user/auth";
 import {
   genericErrorResponseSchemaStructure,
   genericSuccessResponseSchemaStructure,
@@ -17,7 +17,7 @@ export const singUpRoute = createRoute({
     body: {
       content: {
         "application/json": {
-          schema: SignUpRequest,
+          schema: SignUpRequestSchema,
         },
       },
     },
@@ -40,7 +40,7 @@ export const singUpRoute = createRoute({
     ),
     ...genericSuccessResponseSchemaStructure(
       statusCode200,
-      signInResponse,
+      signInResponseSchema,
       "Account created & Signin Successful"
     ),
   },

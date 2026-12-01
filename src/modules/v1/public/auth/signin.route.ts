@@ -1,6 +1,6 @@
 import { statusCode200, statusCode400, statusCode401, statusCode500 } from "@/config";
 import { genericErrorResponseSchema } from "@/features";
-import { signInResponse, sinInRequest } from "@/features/zod/schema/user/auth";
+import { signInResponseSchema, sinInRequestSchema } from "@/features/zod/schema/user/auth";
 import {
   genericErrorResponseSchemaStructure,
   genericSuccessResponseSchemaStructure,
@@ -17,14 +17,18 @@ export const signInRoute = createRoute({
     body: {
       content: {
         "application/json": {
-          schema: sinInRequest,
+          schema: sinInRequestSchema,
         },
       },
     },
   },
 
   responses: {
-    ...genericSuccessResponseSchemaStructure(statusCode200, signInResponse, "Signin Successful"),
+    ...genericSuccessResponseSchemaStructure(
+      statusCode200,
+      signInResponseSchema,
+      "Signin Successful"
+    ),
     ...genericErrorResponseSchemaStructure(
       statusCode400,
       genericErrorResponseSchema,

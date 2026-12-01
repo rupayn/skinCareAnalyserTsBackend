@@ -1,7 +1,7 @@
 import { z } from "@/features";
 
 // Sign-in request schema
-export const sinInRequest = z.object({
+export const sinInRequestSchema = z.object({
   email: z
     .email()
     .meta({ examples: ["abcd@abc.com"] })
@@ -40,13 +40,13 @@ const signInDataSchema = z.object({
 });
 
 // Sign-in response schema
-export const signInResponse = z.object({
+export const signInResponseSchema = z.object({
   success: z.boolean().meta({ examples: [true] }),
   message: z.string().meta({ examples: ["Signin successful"] }),
   data: signInDataSchema,
 });
 
-export const SignUpRequest = z.object({
+export const SignUpRequestSchema = z.object({
   name: z
     .string()
     // oxlint-disable-next-line no-magic-numbers
@@ -82,4 +82,14 @@ export const SignUpRequest = z.object({
     .meta({
       examples: ["1234567890"],
     }),
+});
+
+const signOutData = z.object({
+  success: z.boolean(),
+  message: z.string(),
+});
+export const SignOutResponseSchema = z.object({
+  success: z.boolean().meta({ examples: [true] }),
+  message: z.string().meta({ examples: ["Signout successful"] }),
+  data: signOutData,
 });
