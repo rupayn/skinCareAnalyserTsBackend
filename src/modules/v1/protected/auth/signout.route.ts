@@ -10,7 +10,7 @@ import { createRoute } from "@hono/zod-openapi";
 
 export const signOutRoute = createRoute({
   method: "delete",
-  path: "/auth/signin",
+  path: "/auth/signout",
   tags: ["Authentication"],
   summary: "Sign Out",
   middleware: [authMiddleware],
