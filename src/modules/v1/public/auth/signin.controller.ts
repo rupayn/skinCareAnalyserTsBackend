@@ -52,7 +52,7 @@ const validateCredentials = async (email: string, password: string): Promise<Use
 };
 
 // 2. Generate access token
-const generateAccessToken = async (userId: string): Promise<string> =>
+export const generateAccessToken = async (userId: string): Promise<string> =>
   await signToken({ userId, secret: envs.JWT_ACCESS_SECRET, type: "access", expiresIn: "15m" });
 
 // 3. Sign-in controller
