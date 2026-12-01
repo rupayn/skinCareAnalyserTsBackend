@@ -1,12 +1,14 @@
 import type { RouteHandler } from "@hono/zod-openapi";
 import type { signInRoute } from "./signin.route";
 import { ApiError } from "@/lib";
-import { getUser } from "@/utils/getUser";
-import { statusCode200, statusCode401 } from "@/config";
+import { getUser, type UserType } from "@/utils/getUser";
+import { envs, statusCode200, statusCode401 } from "@/config";
 import { ErrorCodeEnums } from "@/features";
 import type { ClientErrorStatusCode } from "hono/utils/http-status";
-import { checkHash } from "@/utils/password";
+import { checkHash } from "@/utils/hashRelatedHelper";
 import { successResponse } from "@/utils/responseStructure";
+import { setCookie } from "hono/cookie";
+import { signToken } from "@/utils/jwtHelper";
 
 /* oxlint-disable id-length */
 
@@ -18,10 +20,12 @@ const omit = function omit<T extends object, K extends keyof T>(obj: T, keys: K[
   >;
 };
 
-export const signInController: RouteHandler<typeof signInRoute> = async (context) => {
-  const { email, password } = context.req.valid("json");
-
-  const user = await getUser({ email });
+// 1. Validate user credentials
+const validateCredentials = async (email: string, password: string): Promise<UserType> => {
+  const user = await getUser({
+    key: { email },
+    keyIndicator: "email",
+  });
 
   if (!user) {
     throw new ApiError({
@@ -43,12 +47,25 @@ export const signInController: RouteHandler<typeof signInRoute> = async (context
       message: "Invalid email or password",
     });
   }
-  const safeUser: {
-    email: string;
-    name: string;
-    emailVerified: boolean;
-    userId: string;
-  } = omit(user, ["passwordHash", "createdAt", "updatedAt"]);
+
+  return user;
+};
+
+// 2. Generate access token
+const generateAccessToken = async (userId: string): Promise<string> =>
+  await signToken({ userId, secret: envs.JWT_ACCESS_SECRET, type: "access", expiresIn: "15m" });
+
+// 3. Sign-in controller
+export const signInController: RouteHandler<typeof signInRoute> = async (context) => {
+  const { email, password } = context.req.valid("json");
+
+  const user = await validateCredentials(email, password);
+
+  const token = await generateAccessToken(user.userId);
+
+  setCookie(context, "access_token", token);
+
+  const safeUser = omit(user, ["passwordHash", "createdAt", "updatedAt"]);
 
   return context.json(
     successResponse({

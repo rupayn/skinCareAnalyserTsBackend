@@ -1,7 +1,7 @@
 import { Entity } from "electrodb";
-import { randomUUID } from "node:crypto";
 import { envs } from "@/config";
 import { Client } from "../connection/dynamoDbConnect";
+import { generateId } from "@/config/randomid";
 
 export const User = new Entity(
   {
@@ -15,7 +15,7 @@ export const User = new Entity(
         type: "string",
         required: true,
         readOnly: true,
-        default: (): string => randomUUID(),
+        default: (): string => generateId(),
       },
       name: {
         type: "string",
@@ -26,7 +26,11 @@ export const User = new Entity(
         required: true,
         set: (value): string | undefined => value?.trim().toLowerCase(),
       },
-
+      phoneNumber: {
+        type: "string",
+        required: false,
+        set: (value): string | undefined => value?.trim(),
+      },
       passwordHash: {
         type: "string",
         required: true,

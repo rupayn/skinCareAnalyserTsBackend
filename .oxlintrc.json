@@ -67,8 +67,13 @@
     ],
     "no-undefined": "off",
     "unicorn/no-typeof-undefined": "error",
-     "oxc/no-optional-chaining":"off",
-     "no-ternary":"off"
+    "oxc/no-optional-chaining":"off",
+    "no-ternary":"off",
+    "oxc/no-rest-spread-properties": "off",
+    "oxc/no-accumulating-spread": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/no-useless-spread": "off",
+    "react/jsx-props-no-spreading": "off"
   },
   "env": {
     "builtin": true

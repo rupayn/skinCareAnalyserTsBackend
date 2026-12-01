@@ -1,6 +1,6 @@
 import { statusCode200, statusCode400, statusCode401, statusCode500 } from "@/config";
 import { genericErrorResponseSchema } from "@/features";
-import { signInResponse, sinInRequest } from "@/features/zod/schema/user/auth";
+import { signInResponseSchema, sinInRequestSchema } from "@/features/zod/schema/user/auth";
 import {
   genericErrorResponseSchemaStructure,
   genericSuccessResponseSchemaStructure,
@@ -17,26 +17,32 @@ export const signInRoute = createRoute({
     body: {
       content: {
         "application/json": {
-          schema: sinInRequest,
+          schema: sinInRequestSchema,
         },
       },
     },
   },
 
-  // eslint-disable-next-line prefer-object-spread
-  responses: Object.assign(
-    {},
-    genericSuccessResponseSchemaStructure(statusCode200, signInResponse, "Signin Successful"),
-    genericErrorResponseSchemaStructure(statusCode400, genericErrorResponseSchema, "Invalid Input"),
-    genericErrorResponseSchemaStructure(
+  responses: {
+    ...genericSuccessResponseSchemaStructure(
+      statusCode200,
+      signInResponseSchema,
+      "Signin Successful"
+    ),
+    ...genericErrorResponseSchemaStructure(
+      statusCode400,
+      genericErrorResponseSchema,
+      "Invalid Input"
+    ),
+    ...genericErrorResponseSchemaStructure(
       statusCode401,
       genericErrorResponseSchema,
       "Invalid credentials"
     ),
-    genericErrorResponseSchemaStructure(
+    ...genericErrorResponseSchemaStructure(
       statusCode500,
       genericErrorResponseSchema,
       "Internal server error"
-    )
-  ),
+    ),
+  },
 });
