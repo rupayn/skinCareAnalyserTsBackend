@@ -1,12 +1,10 @@
 import type { RouteHandler } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import type { getUserDetailsRoute } from "./profile.route";
+import type { userDetailsRoute } from "./profile.route";
 import { statusCode200 } from "@/config";
 import { successResponse } from "@/utils/responseStructure";
 
-export const getUserDetailsController: RouteHandler<typeof getUserDetailsRoute> = (
-  context: Context
-) =>
+export const userDetailsController: RouteHandler<typeof userDetailsRoute> = (context: Context) =>
   context.json(
     successResponse({
       message: "User found",
