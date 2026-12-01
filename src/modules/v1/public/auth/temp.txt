@@ -1,0 +1,47 @@
+
+// export const signInController: RouteHandler<typeof signInRoute> = async (context) => {
+//   const { email, password } = context.req.valid("json");
+
+//   const user = await getUser({ key: { email }, keyIndicator: "email" });
+
+//   if (!user) {
+//     throw new ApiError({
+//       code: ErrorCodeEnums.INVALID_CREDENTIAL,
+//       statusCode: statusCode401 as ClientErrorStatusCode,
+//       message: "Invalid email or password",
+//     });
+//   }
+
+//   const passwordMatch = checkHash({
+//     raw: password,
+//     hash: user.passwordHash,
+//   });
+
+//   if (!passwordMatch) {
+//     throw new ApiError({
+//       code: ErrorCodeEnums.INVALID_CREDENTIAL,
+//       statusCode: statusCode401 as ClientErrorStatusCode,
+//       message: "Invalid email or password",
+//     });
+//   }
+//   const token = await signToken(user.userId, envs.JWT_ACCESS_SECRET, "access", "15m");
+//   setCookie(context, "access_token", token);
+//   const safeUser: {
+//     email: string;
+//     name: string;
+//     emailVerified: boolean;
+//     userId: string;
+//   } = omit(user, ["passwordHash", "createdAt", "updatedAt"]);
+
+//   return context.json(
+//     successResponse({
+//       message: "Signin Successful !!!",
+//       data: {
+//         success: true,
+//         message: "Signin successful",
+//         user: safeUser,
+//       },
+//     }),
+//     statusCode200
+//   );
+// };

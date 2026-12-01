@@ -1,8 +1,8 @@
 /* oxlint-disable no-template-curly-in-string */
 import { Entity } from "electrodb";
-import { randomUUID } from "node:crypto";
 import { envs } from "@/config";
 import { Client } from "../connection/dynamoDbConnect";
+import { generateId } from "@/config/randomid";
 
 export const Conversation = new Entity(
   {
@@ -16,7 +16,7 @@ export const Conversation = new Entity(
       conversationId: {
         type: "string",
         required: true,
-        default: (): string => randomUUID(),
+        default: (): string => generateId(),
       },
 
       userId: {

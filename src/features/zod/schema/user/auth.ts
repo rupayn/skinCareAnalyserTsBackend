@@ -28,6 +28,7 @@ const userResponseSchema = z.object({
   name: z.string(),
   email: z.email(),
   userId: z.string(),
+  phoneNumber: z.string().optional(),
   emailVerified: z.boolean(),
 });
 
@@ -41,6 +42,44 @@ const signInDataSchema = z.object({
 // Sign-in response schema
 export const signInResponse = z.object({
   success: z.boolean().meta({ examples: [true] }),
-  message: z.string().meta({ examples: ["Health check"] }),
+  message: z.string().meta({ examples: ["Signin successful"] }),
   data: signInDataSchema,
+});
+
+export const SignUpRequest = z.object({
+  name: z
+    .string()
+    // oxlint-disable-next-line no-magic-numbers
+    .min(5)
+    // oxlint-disable-next-line no-magic-numbers
+    .max(100)
+    .meta({
+      examples: ["John Doe"],
+    }),
+  email: z
+    .string()
+    .meta({ examples: ["abcd@abc.com"] })
+    .trim()
+    // oxlint-disable-next-line no-magic-numbers
+    .max(254)
+    // oxlint-disable-next-line no-magic-numbers
+    .min(5),
+  password: z
+    .string()
+    // oxlint-disable-next-line no-magic-numbers
+    .min(8, { message: "Password must be at least 8 characters" })
+    // oxlint-disable-next-line no-magic-numbers
+    .max(72, { message: "Password must be at most 72 characters" })
+    .regex(/[a-z]/u, { message: "Password must contain a lowercase letter" })
+    .regex(/[A-Z]/u, { message: "Password must contain an uppercase letter" })
+    .regex(/[0-9]/u, { message: "Password must contain a number" })
+    .meta({ examples: ["Password@1234"] }),
+  phoneNumber: z
+    .string()
+    // oxlint-disable no-magic-numbers
+    .length(10, "Phone number must be exactly 10 digits")
+    .optional()
+    .meta({
+      examples: ["1234567890"],
+    }),
 });

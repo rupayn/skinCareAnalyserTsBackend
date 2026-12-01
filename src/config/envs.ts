@@ -20,6 +20,7 @@ interface envInterface {
   DYNAMODB_ENDPOINT: string;
   DYNAMODB_TABLE: string;
   SALT: number;
+  JWT_ACCESS_SECRET: string;
 }
 const defaultPort = 3001;
 const defaultSalt = 8;
@@ -32,4 +33,5 @@ export const envs: envInterface = {
   DYNAMODB_ENDPOINT: valueOrDefault(process.env.DYNAMODB_ENDPOINT, "http://localhost:8000", String),
   DYNAMODB_TABLE: valueOrDefault(process.env.DYNAMODB_TABLE, "AiSkinCareDB", String),
   SALT: valueOrDefault(process.env.SALT, defaultSalt, Number),
+  JWT_ACCESS_SECRET: valueOrDefault(process.env.JWT_ACCESS_SECRET, "this is secret", String),
 };
