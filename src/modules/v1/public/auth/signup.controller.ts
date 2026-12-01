@@ -8,6 +8,8 @@ import { ErrorCodeEnums } from "@/features";
 import { successResponse } from "@/utils/responseStructure";
 import { getHash } from "@/utils/hashRelatedHelper";
 import { generateId } from "@/config/randomid";
+import { setCookie } from "hono/cookie";
+import { generateAccessToken } from "./signin.controller";
 
 const registerUser = async (data: {
   name: string;
@@ -59,6 +61,9 @@ export const signUpController: RouteHandler<typeof singUpRoute> = async (context
   const body = await context.req.json();
   const passwordHash = getHash(body.password);
   const user = await registerUser({ ...body, passwordHash });
+  const token = await generateAccessToken(user.userId);
+
+  setCookie(context, "access_token", token);
   return context.json(
     successResponse({
       message: "Account created ",
