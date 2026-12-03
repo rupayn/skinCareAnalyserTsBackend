@@ -5,19 +5,13 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-
     env_file:
       - ../.env
-
-    environment:
-      DYNAMODB_ENDPOINT: http://dynamodb-local:8000
-
     ports:
       - "3000:3000"
-
     depends_on:
       - dynamodb-local
-
+      - pinecone
     volumes:
       - ..:/app
       - /app/node_modules
@@ -25,32 +19,70 @@ services:
   dynamodb-local:
     image: amazon/dynamodb-local:latest
     container_name: skincare-dynamodb
-
     command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
-
     ports:
       - "8000:8000"
-
     volumes:
       - ./docker/dynamodb:/home/dynamodblocal/data
-
     working_dir: /home/dynamodblocal
     restart: unless-stopped
 
   dynamodb-admin:
     image: aaronshaf/dynamodb-admin:latest
     container_name: skincare-dynamodb-admin
-
     environment:
       DYNAMO_ENDPOINT: http://dynamodb-local:8000
       AWS_REGION: us-east-1
       AWS_ACCESS_KEY_ID: local
       AWS_SECRET_ACCESS_KEY: local
-
     ports:
       - "8001:8001"
-
     depends_on:
       - dynamodb-local
-
     restart: unless-stopped
+
+  # ---------- Local Pinecone ----------
+  pinecone:
+    image: ghcr.io/pinecone-io/pinecone-local:latest
+    container_name: skincare-pinecone
+    platform: linux/amd64
+    environment:
+      PORT: 5080
+      PINECONE_HOST: pinecone
+    ports:
+      - "5080-5090:5080-5090"
+    restart: unless-stopped
+
+  # ---------- Local Redis (only with --profile local) ----------
+  redis:
+    profiles: ["local"]
+    image: redis:7-alpine
+    container_name: skincare-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  upstash-proxy:
+    profiles: ["local"]
+    image: hiett/serverless-redis-http:latest
+    container_name: skincare-upstash-proxy
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local_dev_token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    ports:
+      - "8079:80"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  redis-data:
