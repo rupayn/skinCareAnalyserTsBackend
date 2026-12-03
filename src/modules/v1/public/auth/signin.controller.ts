@@ -10,6 +10,13 @@ import { successResponse } from "@/utils/responseStructure";
 import { setCookie } from "hono/cookie";
 import { signToken } from "@/utils/jwtHelper";
 
+const isProd = envs.NODE_ENV === "production";
+
+const baseCookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: "Strict" as const,
+};
 /* oxlint-disable id-length */
 
 const omit = function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K> {
@@ -63,9 +70,20 @@ export const signInController: RouteHandler<typeof signInRoute> = async (context
 
   const user = await validateCredentials(email, password);
 
-  const token = await generateAccessToken(user.userId);
+  const accessToken = await generateAccessToken(user.userId);
+  const refreshToken = await generateRefreshToken(user.userId);
+  // oxlint-disable no-magic-numbers
+  setCookie(context, "access_token", accessToken, {
+    ...baseCookieOptions,
+    maxAge: 60 * 15,
+    ...(isProd && { prefix: "host" as const }),
+  });
 
-  setCookie(context, "access_token", token);
+  setCookie(context, "refresh_token", refreshToken, {
+    ...baseCookieOptions,
+    maxAge: 60 * 60 * 24 * 7,
+    ...(isProd && { prefix: "secure" as const }),
+  });
 
   const safeUser = omit(user, ["passwordHash", "createdAt", "updatedAt"]);
 

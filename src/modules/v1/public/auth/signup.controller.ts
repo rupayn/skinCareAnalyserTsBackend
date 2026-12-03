@@ -3,7 +3,7 @@ import type { singUpRoute } from "./signup.route";
 import type { Context } from "hono";
 import { UserService } from "@/db/service/userService";
 import { ApiError } from "@/lib";
-import { statusCode200, statusCode409 } from "@/config";
+import { envs, statusCode200, statusCode409 } from "@/config";
 import { ErrorCodeEnums } from "@/features";
 import { successResponse } from "@/utils/responseStructure";
 import { getHash } from "@/utils/hashRelatedHelper";
@@ -22,6 +22,15 @@ interface functionArgs {
 interface TransactionResult {
   canceled: boolean;
 }
+
+const isProd = envs.NODE_ENV === "production";
+
+const baseCookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: "Strict" as const,
+};
+
 const transactionFunction = (
   data: functionArgs,
   userId: string,
@@ -62,9 +71,13 @@ const registerUser = async (
   emailVerified: boolean;
   name: string;
   role: string;
+  accessToken: string;
+  refreshToken: string;
 }> => {
   const userId = generateId();
-  const refreshTokenHash = getHash(await generateRefreshToken(userId));
+  const accessToken = await generateAccessToken(userId);
+  const refreshToken = await generateRefreshToken(userId);
+  const refreshTokenHash = getHash(refreshToken);
   const result = await transactionFunction(data, userId, refreshTokenHash);
   if (result.canceled) {
     throw new ApiError({
@@ -80,16 +93,31 @@ const registerUser = async (
     name: data.name,
     emailVerified: false,
     role: "user",
+    accessToken,
+    refreshToken,
   };
 };
 
 export const signUpController: RouteHandler<typeof singUpRoute> = async (context: Context) => {
   const body = await context.req.json();
   const passwordHash = getHash(body.password);
-  const user = await registerUser({ ...body, passwordHash, ipAddress: getIpAddress(context) });
-  const token = await generateAccessToken(user.userId);
+  const { accessToken, refreshToken, ...user } = await registerUser({
+    ...body,
+    passwordHash,
+    ipAddress: getIpAddress(context),
+  });
+  // oxlint-disable no-magic-numbers
+  setCookie(context, "access_token", accessToken, {
+    ...baseCookieOptions,
+    maxAge: 60 * 15,
+    ...(isProd && { prefix: "host" as const }),
+  });
 
-  setCookie(context, "access_token", token);
+  setCookie(context, "refresh_token", refreshToken, {
+    ...baseCookieOptions,
+    maxAge: 60 * 60 * 24 * 7,
+    ...(isProd && { prefix: "secure" as const }),
+  });
   return context.json(
     successResponse({
       message: "Account created ",
