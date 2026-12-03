@@ -31,6 +31,7 @@
     "@paralleldrive/cuid2": "^3.3.0",
     "@pinecone-database/pinecone": "^9.2.0",
     "@scalar/hono-api-reference": "^0.12.23",
+    "@upstash/redis": "^1.41.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "electrodb": "^3.9.3",

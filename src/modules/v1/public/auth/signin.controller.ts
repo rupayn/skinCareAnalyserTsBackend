@@ -54,6 +54,8 @@ const validateCredentials = async (email: string, password: string): Promise<Use
 // 2. Generate access token
 export const generateAccessToken = async (userId: string): Promise<string> =>
   await signToken({ userId, secret: envs.JWT_ACCESS_SECRET, type: "access", expiresIn: "15m" });
+export const generateRefreshToken = async (userId: string): Promise<string> =>
+  await signToken({ userId, secret: envs.JWT_ACCESS_SECRET, type: "refresh", expiresIn: "7d" });
 
 // 3. Sign-in controller
 export const signInController: RouteHandler<typeof signInRoute> = async (context) => {

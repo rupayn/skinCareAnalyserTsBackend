@@ -21,6 +21,8 @@ interface envInterface {
   DYNAMODB_TABLE: string;
   SALT: number;
   JWT_ACCESS_SECRET: string;
+  UPSTASH_REDIS_REST_URL: string;
+  UPSTASH_REDIS_REST_TOKEN: string;
 }
 const defaultPort = 3001;
 const defaultSalt = 8;
@@ -34,4 +36,6 @@ export const envs: envInterface = {
   DYNAMODB_TABLE: valueOrDefault(process.env.DYNAMODB_TABLE, "AiSkinCareDB", String),
   SALT: valueOrDefault(process.env.SALT, defaultSalt, Number),
   JWT_ACCESS_SECRET: valueOrDefault(process.env.JWT_ACCESS_SECRET, "this is secret", String),
+  UPSTASH_REDIS_REST_URL: valueOrDefault(process.env.UPSTASH_REDIS_REST_URL, "url", String),
+  UPSTASH_REDIS_REST_TOKEN: valueOrDefault(process.env.UPSTASH_REDIS_REST_TOKEN, "token", String),
 };
