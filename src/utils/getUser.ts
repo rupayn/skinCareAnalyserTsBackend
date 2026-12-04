@@ -8,6 +8,7 @@ export interface UserType {
   phoneNumber?: string;
   passwordHash: string;
   emailVerified: boolean;
+  role: string;
   createdAt?: string;
   updatedAt?: string;
 }

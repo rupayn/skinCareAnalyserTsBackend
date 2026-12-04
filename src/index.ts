@@ -9,6 +9,7 @@ import type { $ZodIssue } from "zod/v4/core";
 import routeV1 from "@/modules";
 import { notFoundHandler } from "./middleware/notFoundHandler";
 import type { Context } from "hono";
+import { Redis } from "@upstash/redis";
 
 const BAD_REQUEST_STATUS = 400;
 
@@ -44,6 +45,11 @@ const groupValidationIssues = (issues: $ZodIssue[]): ValidationIssue[] => {
 
   return Object.values(issueMap);
 };
+
+export const redis = new Redis({
+  url: envs.UPSTASH_REDIS_REST_URL,
+  token: envs.UPSTASH_REDIS_REST_TOKEN,
+});
 
 const app = new OpenAPIHono({
   defaultHook: (result, context): Response | undefined => {

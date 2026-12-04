@@ -16,7 +16,7 @@
     "full-check": "run-p --continue-on-error lint format:check check-types build",
     "git-push": "node ./scripts/gitPush.js",
     "init-local-dynamodb": "node ./scripts/aws-cli-dynamodb-init.js",
-    "docker": "docker compose -f ./scripts/docker-compose.yaml up -d && docker logs -f aiskincareanalyser-api-1"
+    "docker": "docker compose --profile local -f ./scripts/docker-compose.yaml up -d && docker logs -f aiskincareanalyser-api-1"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1175.0",
@@ -25,8 +25,13 @@
     "@hono/structured-logger": "^1.0.0",
     "@hono/swagger-ui": "^0.6.2",
     "@hono/zod-openapi": "^1.6.3",
+    "@langchain/core": "^1.5.1",
+    "@langchain/google-genai": "^2.3.7",
+    "@langchain/pinecone": "^1.0.3",
     "@paralleldrive/cuid2": "^3.3.0",
+    "@pinecone-database/pinecone": "^9.2.0",
     "@scalar/hono-api-reference": "^0.12.23",
+    "@upstash/redis": "^1.41.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "electrodb": "^3.9.3",

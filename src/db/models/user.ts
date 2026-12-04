@@ -21,6 +21,7 @@ export const User = new Entity(
         type: "string",
         required: true,
       },
+
       email: {
         type: "string",
         required: true,
@@ -35,7 +36,11 @@ export const User = new Entity(
         type: "string",
         required: true,
       },
-
+      role: {
+        type: "string",
+        required: true,
+        default: "user",
+      },
       emailVerified: {
         type: "boolean",
         default: false,
