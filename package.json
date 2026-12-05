@@ -16,7 +16,7 @@
     "full-check": "run-p --continue-on-error lint format:check check-types build",
     "git-push": "node ./scripts/gitPush.js",
     "init-local-dynamodb": "node ./scripts/aws-cli-dynamodb-init.js",
-    "docker": "docker compose --profile local -f ./scripts/docker-compose.yaml up -d && docker logs -f aiskincareanalyser-api-1"
+    "docker": "docker compose --profile local -f ./scripts/docker-compose.yaml up -d && docker logs -f skincare-api"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1175.0",

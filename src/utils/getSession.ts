@@ -1,14 +1,19 @@
 import { Session } from "@/db/models/session";
 import { logger } from "@/lib";
+import { stringValueGetRedis } from "@/lib/radis/redis";
+
 interface sessionType {
   userId: string;
-  sessionId: string;
   refreshTokenHash: string;
-  userAgent?: string | undefined;
-  ipAddress?: string | undefined;
-  createdAt?: string | undefined;
-  updatedAt?: string | undefined;
+  userAgent?: string;
+  ipAddress?: string;
 }
+
+const getCachedSession = (userId: string): Promise<sessionType | null> =>
+  stringValueGetRedis({ key: `SESSION:#${userId}` }).then((element) =>
+    element ? (JSON.parse(element) as sessionType) : null
+  );
+
 export const getSession = async ({
   userId,
   sessionId,
@@ -17,19 +22,25 @@ export const getSession = async ({
   sessionId?: string;
 }): Promise<sessionType | null> => {
   try {
-    if (sessionId) {
-      const session = await Session.get({
-        sessionId,
-      }).go();
-      return session.data ?? null;
+    const cachedSession = await getCachedSession(userId);
+
+    if (cachedSession) {
+      logger.fatal("cashed");
+      return cachedSession;
     }
-    const session = await Session.query
-      .byUser({
-        userId,
-      })
-      .go();
-    // oxlint-disable no-magic-numbers
-    return session.data[0] ?? null;
+    logger.fatal("New instance");
+
+    const session = await (sessionId
+      ? Session.get({ sessionId })
+          .go()
+          .then((result) => result.data)
+      : Session.query
+          .byUser({ userId })
+          .go()
+          // oxlint-disable-next-line no-magic-numbers
+          .then((result) => result.data[0]));
+
+    return session ?? null;
   } catch (error) {
     logger.error(error);
     return null;

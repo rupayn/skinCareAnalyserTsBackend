@@ -32,6 +32,8 @@ lerna-debug.log*
 .DS_Store
 scripts/docker
 scripts/docker/*
+scripts/dynamodb
+scripts/dynamodb/*
 .pnpm-store
 
 temp

@@ -1,4 +1,4 @@
-name: AiSkinCareAnalyser
+name: ai-skin-care-analyser
 
 services:
   api:
@@ -11,8 +11,13 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - dynamodb-local
-      - pinecone
+      dynamodb-local:
+        condition: service_started
+      pinecone:
+        condition: service_started
+      upstash-proxy:
+        condition: service_started
+        required: false # only present with --profile local (Compose 2.20+)
     volumes:
       - ..:/app
       - /app/node_modules
@@ -22,11 +27,12 @@ services:
   dynamodb-local:
     image: amazon/dynamodb-local:latest
     container_name: skincare-dynamodb
+    user: root
     command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
     ports:
       - "8000:8000"
     volumes:
-      - ./docker/dynamodb:/home/dynamodblocal/data
+      - ./dynamodb:/home/dynamodblocal/data
     working_dir: /home/dynamodblocal
     restart: unless-stopped
 
