@@ -4,7 +4,7 @@ import type { Context } from "hono";
 import { statusCode200, statusCode500 } from "@/config";
 import { successResponse } from "@/utils/responseStructure";
 import { ApiError } from "@/lib";
-import { saveFileToFolder } from "@/utils/storeFiletemp";
+import { saveFileToFolder } from "@/utils/storeFileTemp";
 export const productUploadController: RouteHandler<typeof productContextUploadRoute> = async (
   context: Context
 ) => {

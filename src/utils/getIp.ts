@@ -9,3 +9,5 @@ export const getIpAddress = (context: Context): string =>
   getConnInfo(context).remote.address ||
   "0.0.0.0";
 // Fallback to satisfy the `string` return type (or change return type to `string | undefined`)
+export const getUserAgent = (context: Context): string =>
+  context.req.header("user-agent") || "Unknown";

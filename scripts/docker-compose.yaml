@@ -5,6 +5,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+    container_name: skincare-api
     env_file:
       - ../.env
     ports:
@@ -15,7 +16,9 @@ services:
     volumes:
       - ..:/app
       - /app/node_modules
+    restart: unless-stopped
 
+  # ---------- DynamoDB Local ----------
   dynamodb-local:
     image: amazon/dynamodb-local:latest
     container_name: skincare-dynamodb
@@ -27,12 +30,13 @@ services:
     working_dir: /home/dynamodblocal
     restart: unless-stopped
 
+  # ---------- DynamoDB Admin ----------
   dynamodb-admin:
     image: aaronshaf/dynamodb-admin:latest
     container_name: skincare-dynamodb-admin
     environment:
       DYNAMO_ENDPOINT: http://dynamodb-local:8000
-      AWS_REGION: us-east-1
+      AWS_REGION: ap-south-1
       AWS_ACCESS_KEY_ID: local
       AWS_SECRET_ACCESS_KEY: local
     ports:
@@ -41,7 +45,7 @@ services:
       - dynamodb-local
     restart: unless-stopped
 
-  # ---------- Local Pinecone ----------
+  # ---------- Pinecone Local ----------
   pinecone:
     image: ghcr.io/pinecone-io/pinecone-local:latest
     container_name: skincare-pinecone
@@ -53,7 +57,7 @@ services:
       - "5080-5090:5080-5090"
     restart: unless-stopped
 
-  # ---------- Local Redis (only with --profile local) ----------
+  # ---------- Redis Local ----------
   redis:
     profiles: ["local"]
     image: redis:7-alpine
@@ -69,6 +73,7 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # ---------- Upstash Redis Proxy ----------
   upstash-proxy:
     profiles: ["local"]
     image: hiett/serverless-redis-http:latest
